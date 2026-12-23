@@ -60,6 +60,8 @@
     background: var(--card); color: var(--text); font: inherit; outline: none;
   }
   form.add input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  form.add input.desc-input { flex: 1 1 100%; padding: 9px 14px; font-size: 13px; }
+  form.add input.jira-input { flex: 1 1 100%; padding: 9px 14px; font-size: 13px; }
   form.add select, form.add input[type=date], form.add input[type=time] {
     padding: 0 10px; height: 42px; border-radius: 12px; border: 1px solid var(--line);
     background: var(--card); color: var(--text); font: inherit;
@@ -84,12 +86,26 @@
 
   ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   li.item {
-    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     box-shadow: var(--shadow); transition: transform .15s ease, opacity .2s ease;
+    cursor: pointer;
   }
-  li.item > .check { margin-top: 2px; }
-  li.item > .actions { margin-top: 2px; }
+  li.item.expanded { align-items: flex-start; padding: 12px 14px; }
+  li.item > .check { margin-top: 0; }
+  li.item.expanded > .check { margin-top: 2px; }
+  li.item > .actions { margin-top: 0; }
+  li.item.expanded > .actions { margin-top: 2px; }
+  .chev { flex: none; color: var(--muted); font-size: 11px; width: 12px; text-align: center; transition: transform .15s ease; }
+  li.item.expanded .chev { transform: rotate(90deg); }
+  .head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+  .head .title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  .head .pill { flex: none; }
+  .head .due { flex: none; font-size: 12px; }
+  .head .remind-tag { flex: none; font-size: 12px; }
+  .head .count { flex: none; font-size: 11px; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 0 6px; }
+  .detail { margin-top: 8px; }
+  .detail .meta { margin-top: 0; }
   li.item:hover { transform: translateY(-1px); }
   li.item.done .title { text-decoration: line-through; color: var(--muted); }
   li.item.done { opacity: .72; }
@@ -106,6 +122,7 @@
 
   .body { flex: 1; min-width: 0; }
   .title { word-break: break-word; }
+  li.item.expanded .head .title { white-space: normal; overflow: visible; text-overflow: clip; }
   .meta { display: flex; gap: 8px; align-items: center; margin-top: 3px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   .pill { padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
   .pill.low { background: #e8f1ff; color: #2f6fdb; }
@@ -157,6 +174,40 @@
   .comment-add input:focus { border-color: var(--accent); }
   .comment-add button { padding: 0 12px; font-size: 12px; border-radius: 9px; }
 
+  /* jira */
+  a.jira {
+    color: var(--accent); text-decoration: none; font-weight: 600;
+    border-bottom: 1px dashed var(--accent); cursor: pointer;
+  }
+  a.jira:hover { background: var(--accent-soft); border-bottom-style: solid; }
+  .jira-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .jira-tag {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 99px;
+    background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600;
+    text-decoration: none; border: 1px solid transparent;
+  }
+  .jira-tag:hover { border-color: var(--accent); }
+  .jira-tag .x { background: transparent; color: var(--accent); padding: 0 2px; font-weight: 700; font-size: 12px; border-radius: 50%; }
+  .jira-tag .x:hover { background: var(--accent); color: #fff; }
+  .jira-add { display: flex; gap: 6px; margin-top: 6px; }
+  .jira-add input {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 13px; outline: none;
+  }
+  .jira-add input:focus { border-color: var(--accent); }
+  .jira-add button { padding: 0 10px; font-size: 12px; border-radius: 9px; }
+  .desc { margin-top: 6px; font-size: 13px; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .desc:empty { display: none; }
+  .desc-edit { background: transparent; color: var(--muted); padding: 0 4px; border-radius: 6px; font-weight: 400; font-size: 11px; margin-left: 4px; }
+  .desc-edit:hover { color: var(--text); background: var(--line); }
+  .desc-add { display: flex; gap: 6px; margin-top: 6px; }
+  .desc-add input {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 13px; outline: none;
+  }
+  .desc-add input:focus { border-color: var(--accent); }
+  .desc-add button { padding: 0 10px; font-size: 12px; border-radius: 9px; }
+
   .empty { text-align: center; color: var(--muted); padding: 40px 0; }
   footer { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   footer .right { display: flex; gap: 4px; align-items: center; }
@@ -182,6 +233,8 @@
 
   <form class="add" id="addForm">
     <input type="text" id="title" placeholder="Yeni iş ekle… (örn. Raporu gönder)" autocomplete="off" required>
+    <input type="text" id="desc" class="desc-input" placeholder="Açıklama (isteğe bağlı) — Jira linki/anahtarı yapıştırabilirsin: EVDB-8851" autocomplete="off">
+    <input type="text" id="jira" class="jira-input" placeholder="Bağlı Jira işleri (örn. EVDB-8851, EVDB-8852)" autocomplete="off">
     <select id="priority" title="Öncelik">
       <option value="low">Düşük</option>
       <option value="normal" selected>Normal</option>
@@ -222,6 +275,7 @@
   const listEl = $('#list'), emptyEl = $('#empty');
   let filter = 'all';
   let items = [];
+  const expanded = new Set(); // genişletilmiş iş id'leri
 
   // ---------- depolama ----------
   async function load() {
@@ -256,6 +310,53 @@
   }
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
+  // ---------- jira ----------
+  const JIRA_BASE = 'https://jira.gelirler.gov.tr/browse/';
+  const JIRA_RE = /(?:https?:\/\/jira\.gelirler\.gov\.tr\/browse\/)?\b([A-Z][A-Z0-9]+-\d+)\b/g;
+  const jiraUrl = (key) => JIRA_BASE + key;
+
+  // Metindeki Jira linklerini/anahtarlarını bulur: [{key, start, end}]
+  function findJira(text) {
+    const out = [];
+    JIRA_RE.lastIndex = 0;
+    let m;
+    while ((m = JIRA_RE.exec(text))) {
+      out.push({ key: m[1], start: m.index, end: m.index + m[0].length });
+    }
+    return out;
+  }
+
+  // Metni parçalara ayırır: düz metin ve jira linkleri
+  function renderRich(el, text) {
+    el.textContent = '';
+    const parts = findJira(text);
+    let pos = 0;
+    for (const p of parts) {
+      if (p.start > pos) el.appendChild(document.createTextNode(text.slice(pos, p.start)));
+      const a = document.createElement('a');
+      a.className = 'jira';
+      a.href = jiraUrl(p.key);
+      a.textContent = p.key;
+      a.title = jiraUrl(p.key);
+      a.onclick = (e) => { e.preventDefault(); openExternal(jiraUrl(p.key)); };
+      el.appendChild(a);
+      pos = p.end;
+    }
+    if (pos < text.length) el.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function openExternal(url) {
+    if (desktop && desktop.openExternal) desktop.openExternal(url);
+    else window.open(url, '_blank', 'noopener');
+  }
+
+  // "EVDB-8851, https://jira.../browse/EVDB-8852" -> ["EVDB-8851","EVDB-8852"]
+  function parseJiraKeys(text) {
+    const keys = [];
+    for (const p of findJira(text || '')) if (!keys.includes(p.key)) keys.push(p.key);
+    return keys;
+  }
+
   function visible() {
     const t = todayStr();
     return items
@@ -289,44 +390,143 @@
     emptyEl.hidden = vis.length > 0;
 
     for (const it of vis) {
+      const isOpen = expanded.has(it.id);
       const li = document.createElement('li');
-      li.className = 'item' + (it.done ? ' done' : '');
+      li.className = 'item' + (it.done ? ' done' : '') + (isOpen ? ' expanded' : '');
       li.dataset.id = it.id;
+
+      const chev = document.createElement('span');
+      chev.className = 'chev';
+      chev.textContent = '▶';
+      chev.title = isOpen ? 'Daralt' : 'Genişlet';
 
       const check = document.createElement('button');
       check.className = 'check';
       check.type = 'button';
       check.title = it.done ? 'Geri al' : 'Tamamlandı';
       check.innerHTML = ICON.check;
-      check.onclick = () => { it.done = !it.done; it.doneAt = it.done ? Date.now() : null; save(); render(); };
+      check.onclick = (e) => { e.stopPropagation(); it.done = !it.done; it.doneAt = it.done ? Date.now() : null; save(); render(); };
 
       const body = document.createElement('div');
       body.className = 'body';
+
+      // --- tek satır başlık ---
+      const head = document.createElement('div');
+      head.className = 'head';
       const title = document.createElement('div');
       title.className = 'title';
-      title.textContent = it.title;
-      body.appendChild(title);
-
-      const meta = document.createElement('div');
-      meta.className = 'meta';
+      renderRich(title, it.title);
+      head.appendChild(title);
       const pill = document.createElement('span');
       pill.className = 'pill ' + (it.priority || 'normal');
       pill.textContent = PRIO_LABEL[it.priority || 'normal'];
-      meta.appendChild(pill);
+      head.appendChild(pill);
       if (it.due) {
         const due = document.createElement('span');
         due.className = 'due' + (!it.done && it.due < t ? ' overdue' : !it.done && it.due === t ? ' today' : '');
         due.textContent = (it.due < t && !it.done ? 'Gecikti · ' : it.due === t && !it.done ? 'Bugün · ' : '') + fmtDate(it.due);
-        meta.appendChild(due);
+        head.appendChild(due);
       }
       if (it.remindAt) {
         const r = document.createElement('span');
         r.className = 'remind-tag';
         const [d, time] = it.remindAt.split('T');
         r.textContent = '⏰ ' + fmtDate(d) + ' ' + time;
-        meta.appendChild(r);
+        head.appendChild(r);
       }
-      body.appendChild(meta);
+      const subsCount = Array.isArray(it.subtasks) ? it.subtasks.length : 0;
+      const commCount = Array.isArray(it.comments) ? it.comments.length : 0;
+      if (subsCount) {
+        const c = document.createElement('span');
+        c.className = 'count'; c.title = 'Alt iş sayısı';
+        c.textContent = '☑ ' + subsCount;
+        head.appendChild(c);
+      }
+      if (commCount) {
+        const c = document.createElement('span');
+        c.className = 'count'; c.title = 'Yorum sayısı';
+        c.textContent = '💬 ' + commCount;
+        head.appendChild(c);
+      }
+      body.appendChild(head);
+
+      // başlığa tıklayınca genişlet/daralt
+      head.onclick = (e) => {
+        if (e.target.closest('a, button, input')) return;
+        if (expanded.has(it.id)) expanded.delete(it.id); else expanded.add(it.id);
+        render();
+      };
+
+      // --- genişletilmiş detay ---
+      const detail = document.createElement('div');
+      detail.className = 'detail';
+      detail.hidden = !isOpen;
+      body.appendChild(detail);
+
+      // açıklama (jira linkleri tıklanabilir)
+      const desc = document.createElement('div');
+      desc.className = 'desc';
+      if (it.desc) renderRich(desc, it.desc);
+      detail.appendChild(desc);
+      const descEdit = document.createElement('button');
+      descEdit.type = 'button'; descEdit.className = 'desc-edit';
+      descEdit.textContent = it.desc ? '✎ düzenle' : '＋ Açıklama ekle';
+      descEdit.title = 'Açıklamayı düzenle';
+      descEdit.onclick = () => {
+        const descAdd = document.createElement('div');
+        descAdd.className = 'desc-add';
+        const descInput = document.createElement('input');
+        descInput.type = 'text'; descInput.placeholder = 'Açıklama… (Jira: EVDB-8851)'; descInput.autocomplete = 'off';
+        descInput.value = it.desc || '';
+        const descBtn = document.createElement('button');
+        descBtn.type = 'button'; descBtn.textContent = 'Kaydet';
+        const saveDesc = () => {
+          const v = descInput.value.trim();
+          it.desc = v || null;
+          save(); render();
+        };
+        descBtn.onclick = saveDesc;
+        descInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); saveDesc(); } if (e.key === 'Escape') render(); };
+        descAdd.append(descInput, descBtn);
+        descEdit.replaceWith(descAdd);
+        descInput.focus();
+      };
+      detail.appendChild(descEdit);
+
+      // bağlı jira işleri
+      const jiraKeys = Array.isArray(it.jira) ? it.jira : [];
+      const jiraWrap = document.createElement('div');
+      jiraWrap.className = 'jira-tags';
+      for (const k of jiraKeys) {
+        const tag = document.createElement('span');
+        tag.className = 'jira-tag';
+        const a = document.createElement('a');
+        a.className = 'jira'; a.href = jiraUrl(k); a.textContent = k; a.title = jiraUrl(k);
+        a.onclick = (e) => { e.preventDefault(); openExternal(jiraUrl(k)); };
+        const x = document.createElement('button');
+        x.className = 'x'; x.type = 'button'; x.title = 'Jira bağlantısını kaldır'; x.textContent = '×';
+        x.onclick = () => { it.jira = jiraKeys.filter(y => y !== k); save(); render(); };
+        tag.append(a, x);
+        jiraWrap.appendChild(tag);
+      }
+      detail.appendChild(jiraWrap);
+      const jiraAdd = document.createElement('div');
+      jiraAdd.className = 'jira-add';
+      const jiraInput = document.createElement('input');
+      jiraInput.type = 'text'; jiraInput.placeholder = 'Jira işi ekle… (EVDB-8851 veya link)'; jiraInput.autocomplete = 'off';
+      const jiraBtn = document.createElement('button');
+      jiraBtn.type = 'button'; jiraBtn.textContent = '＋ Jira';
+      const addJira = () => {
+        const keys = parseJiraKeys(jiraInput.value);
+        if (!keys.length) return;
+        if (!Array.isArray(it.jira)) it.jira = [];
+        for (const k of keys) if (!it.jira.includes(k)) it.jira.push(k);
+        save(); render();
+      };
+      jiraBtn.onclick = addJira;
+      jiraInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addJira(); } };
+      jiraAdd.append(jiraInput, jiraBtn);
+      detail.appendChild(jiraAdd);
 
       // --- alt işler ---
       const subs = Array.isArray(it.subtasks) ? it.subtasks : [];
@@ -348,7 +548,7 @@
           sli.append(sc, st, sd);
           ul.appendChild(sli);
         }
-        body.appendChild(ul);
+        detail.appendChild(ul);
       }
       const subAdd = document.createElement('div');
       subAdd.className = 'sub-add';
@@ -366,7 +566,7 @@
       subBtn.onclick = addSub;
       subInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addSub(); } };
       subAdd.append(subInput, subBtn);
-      body.appendChild(subAdd);
+      detail.appendChild(subAdd);
 
       // --- yorumlar ---
       const comments = Array.isArray(it.comments) ? it.comments : [];
@@ -376,7 +576,7 @@
         const div = document.createElement('div');
         div.className = 'comment';
         const ct = document.createElement('div');
-        ct.className = 'c-text'; ct.textContent = c.text;
+        ct.className = 'c-text'; renderRich(ct, c.text);
         const cm = document.createElement('div');
         cm.className = 'c-meta';
         const when = document.createElement('span');
@@ -405,19 +605,19 @@
       cInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addComment(); } };
       cAdd.append(cInput, cBtn);
       cWrap.appendChild(cAdd);
-      body.appendChild(cWrap);
+      detail.appendChild(cWrap);
 
       const actions = document.createElement('div');
       actions.className = 'actions';
       const edit = document.createElement('button');
       edit.type = 'button'; edit.title = 'Düzenle'; edit.innerHTML = ICON.edit;
-      edit.onclick = () => editItem(it, li);
+      edit.onclick = (e) => { e.stopPropagation(); editItem(it, li); };
       const del = document.createElement('button');
       del.type = 'button'; del.title = 'Sil'; del.className = 'del'; del.innerHTML = ICON.del;
-      del.onclick = () => { items = items.filter(x => x.id !== it.id); save(); render(); };
+      del.onclick = (e) => { e.stopPropagation(); items = items.filter(x => x.id !== it.id); expanded.delete(it.id); save(); render(); };
       actions.append(edit, del);
 
-      li.append(check, body, actions);
+      li.append(chev, check, body, actions);
       listEl.appendChild(li);
     }
 
@@ -433,7 +633,7 @@
     input.type = 'text';
     input.value = it.title;
     input.style.cssText = 'flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--text);font:inherit';
-    const titleEl = li.querySelector('.title');
+    const titleEl = li.querySelector('.head .title');
     titleEl.replaceWith(input);
     input.focus(); input.select();
     const commit = () => {
@@ -470,6 +670,8 @@
     items.push({
       id: uid(),
       title,
+      desc: $('#desc').value.trim() || null,
+      jira: parseJiraKeys($('#jira').value),
       priority: $('#priority').value,
       due,
       remindAt,
@@ -480,6 +682,8 @@
     });
     save();
     $('#title').value = '';
+    $('#desc').value = '';
+    $('#jira').value = '';
     dueEl.value = '';
     $('#priority').value = 'normal';
     remindOn.checked = false; remindTime.disabled = true; remindTime.value = '';
@@ -513,6 +717,7 @@
     desktop.onChanged((list) => { items = list; render(); });
     desktop.onFocus((id) => {
       filter = 'all';
+      expanded.add(id);
       document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('active', x.dataset.f === 'all'));
       render();
       const li = listEl.querySelector(`li[data-id="${CSS.escape(id)}"]`);
@@ -529,6 +734,8 @@
     for (const it of items) {
       if (!Array.isArray(it.subtasks)) it.subtasks = [];
       if (!Array.isArray(it.comments)) it.comments = [];
+      if (!Array.isArray(it.jira)) it.jira = [];
+      if (it.desc === undefined) it.desc = null;
     }
     render();
   })();

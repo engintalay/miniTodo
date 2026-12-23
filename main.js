@@ -175,6 +175,17 @@ ipcMain.handle('todos:save', (_e, list) => {
   updateTray();
   return true;
 });
+ipcMain.handle('shell:openExternal', (_e, url) => {
+  // Yalnızca http/https adreslerine izin ver
+  try {
+    const u = new URL(String(url));
+    if (u.protocol === 'http:' || u.protocol === 'https:') {
+      shell.openExternal(u.toString());
+      return true;
+    }
+  } catch { /* geçersiz adres */ }
+  return false;
+});
 ipcMain.handle('notify:test', () => {
   notify('🔔 Test bildirimi', 'Mini Todo bildirimleri çalışıyor.');
   return true;
