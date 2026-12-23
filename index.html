@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Todo</title>
+<style>
+  :root {
+    --bg: #f4f5f9;
+    --card: #ffffff;
+    --text: #1c2030;
+    --muted: #7a8199;
+    --line: #e6e8f0;
+    --accent: #5b6cff;
+    --accent-soft: #eef0ff;
+    --ok: #1fa971;
+    --warn: #e08a00;
+    --danger: #e5484d;
+    --shadow: 0 10px 30px rgba(28, 32, 48, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12141c;
+      --card: #1b1e2a;
+      --text: #e8eaf2;
+      --muted: #8b92ab;
+      --line: #2a2e3d;
+      --accent: #7c8bff;
+      --accent-soft: #262b45;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 16px 64px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+  .date { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .stats { display: flex; gap: 8px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px 12px; text-align: center; min-width: 64px;
+  }
+  .stat b { display: block; font-size: 18px; line-height: 1.1; }
+  .stat span { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat.done b { color: var(--ok); }
+
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .progress > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 99px; transition: width .3s ease; }
+
+  form.add { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  form.add input[type=text] {
+    flex: 1 1 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; outline: none;
+  }
+  form.add input[type=text]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  form.add select, form.add input[type=date], form.add input[type=time] {
+    padding: 0 10px; height: 42px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit;
+  }
+  form.add .remind { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  form.add .remind input[type=time] { width: 108px; }
+  form.add .remind input[type=time]:disabled { opacity: .45; }
+  button {
+    font: inherit; cursor: pointer; border: 0; border-radius: 12px;
+    background: var(--accent); color: #fff; padding: 0 16px; font-weight: 600;
+  }
+  button:hover { filter: brightness(1.06); }
+  button.ghost { background: transparent; color: var(--muted); padding: 0 10px; font-weight: 500; }
+  button.ghost:hover { color: var(--text); background: var(--line); }
+  form.add button[type=submit] { height: 42px; }
+
+  .filters { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filters button {
+    background: transparent; color: var(--muted); padding: 6px 12px; font-weight: 500; border-radius: 99px;
+  }
+  .filters button.active { background: var(--accent-soft); color: var(--accent); }
+
+  ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  li.item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--shadow); transition: transform .15s ease, opacity .2s ease;
+  }
+  li.item:hover { transform: translateY(-1px); }
+  li.item.done .title { text-decoration: line-through; color: var(--muted); }
+  li.item.done { opacity: .72; }
+  li.item.flash { animation: flash 1.2s ease; }
+  @keyframes flash { 0%, 100% { box-shadow: var(--shadow); } 30% { box-shadow: 0 0 0 3px var(--accent); } }
+
+  .check {
+    width: 22px; height: 22px; flex: none; border-radius: 50%; border: 2px solid var(--line);
+    background: transparent; padding: 0; display: grid; place-items: center; color: transparent;
+  }
+  .check:hover { border-color: var(--accent); }
+  li.item.done .check { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .check svg { width: 12px; height: 12px; }
+
+  .body { flex: 1; min-width: 0; }
+  .title { word-break: break-word; }
+  .meta { display: flex; gap: 8px; align-items: center; margin-top: 3px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .pill { padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .pill.low { background: #e8f1ff; color: #2f6fdb; }
+  .pill.normal { background: var(--accent-soft); color: var(--accent); }
+  .pill.high { background: #ffeceb; color: var(--danger); }
+  @media (prefers-color-scheme: dark) {
+    .pill.low { background: #1d2b44; color: #7fb0ff; }
+    .pill.high { background: #3a1f22; color: #ff8a8d; }
+  }
+  .due.overdue { color: var(--danger); font-weight: 600; }
+  .due.today { color: var(--warn); font-weight: 600; }
+  .remind-tag { color: var(--accent); font-weight: 600; }
+
+  .actions { display: flex; gap: 2px; opacity: 0; transition: opacity .15s; }
+  li.item:hover .actions, li.item:focus-within .actions { opacity: 1; }
+  .actions button { background: transparent; color: var(--muted); padding: 6px; border-radius: 8px; }
+  .actions button:hover { background: var(--line); color: var(--text); }
+  .actions button.del:hover { color: var(--danger); }
+  .actions svg { width: 16px; height: 16px; display: block; }
+
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  footer { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  footer .right { display: flex; gap: 4px; align-items: center; }
+  @media (max-width: 560px) {
+    .actions { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mini Todo</h1>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sOpen">0</b><span>Açık</span></div>
+      <div class="stat done"><b id="sDone">0</b><span>Bitti</span></div>
+    </div>
+  </header>
+
+  <div class="progress"><i id="bar"></i></div>
+
+  <form class="add" id="addForm">
+    <input type="text" id="title" placeholder="Yeni iş ekle… (örn. Raporu gönder)" autocomplete="off" required>
+    <select id="priority" title="Öncelik">
+      <option value="low">Düşük</option>
+      <option value="normal" selected>Normal</option>
+      <option value="high">Yüksek</option>
+    </select>
+    <input type="date" id="due" title="Son tarih">
+    <label class="remind" title="Bu tarih ve saatte bildirim gönder">
+      <input type="checkbox" id="remindOn"> Hatırlat
+      <input type="time" id="remindTime" disabled>
+    </label>
+    <button type="submit">Ekle</button>
+  </form>
+
+  <div class="filters" id="filters">
+    <button data-f="all" class="active">Tümü</button>
+    <button data-f="open">Açık</button>
+    <button data-f="done">Bitenler</button>
+    <button data-f="today">Bugün</button>
+  </div>
+
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden>Burada henüz bir şey yok.</div>
+
+  <footer>
+    <span id="hint">Veriler bilgisayarında saklanır.</span>
+    <span class="right">
+      <button class="ghost" id="testNotify" type="button" title="Bildirimlerin çalıştığını dene">🔔 Test</button>
+      <button class="ghost" id="clearDone" type="button">Bitenleri temizle</button>
+    </span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const KEY = 'miniTodo.v1';
+  const desktop = window.miniTodo || null;
+  const $ = (s) => document.querySelector(s);
+  const listEl = $('#list'), emptyEl = $('#empty');
+  let filter = 'all';
+  let items = [];
+
+  // ---------- depolama ----------
+  async function load() {
+    if (desktop) {
+      try { return await desktop.load(); } catch { return []; }
+    }
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  }
+  function save() {
+    if (desktop) desktop.save(items);
+    else localStorage.setItem(KEY, JSON.stringify(items));
+  }
+
+  // ---------- tarih ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const todayStr = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+  const PRIO_ORDER = { high: 0, normal: 1, low: 2 };
+  const PRIO_LABEL = { low: 'Düşük', normal: 'Normal', high: 'Yüksek' };
+
+  function fmtDate(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+  }
+
+  function visible() {
+    const t = todayStr();
+    return items
+      .filter(it => {
+        if (filter === 'open') return !it.done;
+        if (filter === 'done') return it.done;
+        if (filter === 'today') return !it.done && it.due && it.due <= t;
+        return true;
+      })
+      .sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        const pa = PRIO_ORDER[a.priority] ?? 1, pb = PRIO_ORDER[b.priority] ?? 1;
+        if (pa !== pb) return pa - pb;
+        if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
+        if (a.due && !b.due) return -1;
+        if (!a.due && b.due) return 1;
+        return b.created - a.created;
+      });
+  }
+
+  const ICON = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'
+  };
+
+  function render() {
+    const t = todayStr();
+    const vis = visible();
+    listEl.innerHTML = '';
+    emptyEl.hidden = vis.length > 0;
+
+    for (const it of vis) {
+      const li = document.createElement('li');
+      li.className = 'item' + (it.done ? ' done' : '');
+      li.dataset.id = it.id;
+
+      const check = document.createElement('button');
+      check.className = 'check';
+      check.type = 'button';
+      check.title = it.done ? 'Geri al' : 'Tamamlandı';
+      check.innerHTML = ICON.check;
+      check.onclick = () => { it.done = !it.done; it.doneAt = it.done ? Date.now() : null; save(); render(); };
+
+      const body = document.createElement('div');
+      body.className = 'body';
+      const title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = it.title;
+      body.appendChild(title);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const pill = document.createElement('span');
+      pill.className = 'pill ' + (it.priority || 'normal');
+      pill.textContent = PRIO_LABEL[it.priority || 'normal'];
+      meta.appendChild(pill);
+      if (it.due) {
+        const due = document.createElement('span');
+        due.className = 'due' + (!it.done && it.due < t ? ' overdue' : !it.done && it.due === t ? ' today' : '');
+        due.textContent = (it.due < t && !it.done ? 'Gecikti · ' : it.due === t && !it.done ? 'Bugün · ' : '') + fmtDate(it.due);
+        meta.appendChild(due);
+      }
+      if (it.remindAt) {
+        const r = document.createElement('span');
+        r.className = 'remind-tag';
+        const [d, time] = it.remindAt.split('T');
+        r.textContent = '⏰ ' + fmtDate(d) + ' ' + time;
+        meta.appendChild(r);
+      }
+      body.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      const edit = document.createElement('button');
+      edit.type = 'button'; edit.title = 'Düzenle'; edit.innerHTML = ICON.edit;
+      edit.onclick = () => editItem(it, li);
+      const del = document.createElement('button');
+      del.type = 'button'; del.title = 'Sil'; del.className = 'del'; del.innerHTML = ICON.del;
+      del.onclick = () => { items = items.filter(x => x.id !== it.id); save(); render(); };
+      actions.append(edit, del);
+
+      li.append(check, body, actions);
+      listEl.appendChild(li);
+    }
+
+    const open = items.filter(i => !i.done).length;
+    const done = items.length - open;
+    $('#sOpen').textContent = open;
+    $('#sDone').textContent = done;
+    $('#bar').style.width = items.length ? (done / items.length * 100) + '%' : '0%';
+  }
+
+  function editItem(it, li) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = it.title;
+    input.style.cssText = 'flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--accent);background:var(--card);color:var(--text);font:inherit';
+    const titleEl = li.querySelector('.title');
+    titleEl.replaceWith(input);
+    input.focus(); input.select();
+    const commit = () => {
+      const v = input.value.trim();
+      if (v) it.title = v;
+      save(); render();
+    };
+    input.onkeydown = (e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') render(); };
+    input.onblur = commit;
+  }
+
+  // ---------- form ----------
+  const remindOn = $('#remindOn'), remindTime = $('#remindTime'), dueEl = $('#due');
+  remindOn.onchange = () => {
+    remindTime.disabled = !remindOn.checked;
+    if (remindOn.checked) {
+      if (!dueEl.value) dueEl.value = todayStr();
+      if (!remindTime.value) remindTime.value = nowHM();
+      remindTime.focus();
+    }
+  };
+
+  $('#addForm').onsubmit = (e) => {
+    e.preventDefault();
+    const title = $('#title').value.trim();
+    if (!title) return;
+    let due = dueEl.value || null;
+    let remindAt = null;
+    if (remindOn.checked) {
+      if (!due) due = todayStr();
+      const time = remindTime.value || nowHM();
+      remindAt = `${due}T${time}`;
+    }
+    items.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      title,
+      priority: $('#priority').value,
+      due,
+      remindAt,
+      done: false,
+      created: Date.now()
+    });
+    save();
+    $('#title').value = '';
+    dueEl.value = '';
+    $('#priority').value = 'normal';
+    remindOn.checked = false; remindTime.disabled = true; remindTime.value = '';
+    $('#title').focus();
+    render();
+  };
+
+  $('#filters').onclick = (e) => {
+    const b = e.target.closest('button[data-f]');
+    if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  };
+
+  $('#clearDone').onclick = () => {
+    if (!items.some(i => i.done)) return;
+    if (!confirm('Tamamlanan tüm işler silinsin mi?')) return;
+    items = items.filter(i => !i.done);
+    save(); render();
+  };
+
+  $('#testNotify').onclick = () => {
+    if (desktop) desktop.testNotification();
+    else if ('Notification' in window && Notification.permission === 'granted') new Notification('🔔 Test bildirimi', { body: 'Mini Todo bildirimleri çalışıyor.' });
+    else if ('Notification' in window) Notification.requestPermission();
+  };
+
+  // ---------- masaüstü köprüsü ----------
+  if (desktop) {
+    desktop.onChanged((list) => { items = list; render(); });
+    desktop.onFocus((id) => {
+      filter = 'all';
+      document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('active', x.dataset.f === 'all'));
+      render();
+      const li = listEl.querySelector(`li[data-id="${CSS.escape(id)}"]`);
+      if (li) { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1300); }
+    });
+    desktop.onNew(() => { $('#title').focus(); });
+  }
+
+  $('#date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  (async () => {
+    items = await load();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
