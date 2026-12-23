@@ -84,10 +84,12 @@
 
   ul.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
   li.item {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     box-shadow: var(--shadow); transition: transform .15s ease, opacity .2s ease;
   }
+  li.item > .check { margin-top: 2px; }
+  li.item > .actions { margin-top: 2px; }
   li.item:hover { transform: translateY(-1px); }
   li.item.done .title { text-decoration: line-through; color: var(--muted); }
   li.item.done { opacity: .72; }
@@ -123,6 +125,37 @@
   .actions button:hover { background: var(--line); color: var(--text); }
   .actions button.del:hover { color: var(--danger); }
   .actions svg { width: 16px; height: 16px; display: block; }
+
+  /* alt işler + yorumlar */
+  .subs { list-style: none; margin: 8px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .sub { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .sub .check { width: 18px; height: 18px; }
+  .sub .check svg { width: 10px; height: 10px; }
+  .sub .sub-title { flex: 1; min-width: 0; word-break: break-word; }
+  .sub.done .sub-title { text-decoration: line-through; color: var(--muted); }
+  .sub .sub-del { background: transparent; color: var(--muted); padding: 2px 6px; border-radius: 6px; font-weight: 400; }
+  .sub .sub-del:hover { color: var(--danger); background: var(--line); }
+  .sub-add { display: flex; gap: 6px; margin-top: 6px; }
+  .sub-add input {
+    flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font: inherit; font-size: 13px; outline: none;
+  }
+  .sub-add input:focus { border-color: var(--accent); }
+  .sub-add button { padding: 0 10px; font-size: 12px; border-radius: 9px; }
+
+  .comments { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .comment { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 13px; }
+  .comment .c-text { word-break: break-word; white-space: pre-wrap; }
+  .comment .c-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .comment .c-del { background: transparent; color: var(--muted); padding: 0 4px; border-radius: 6px; font-weight: 400; font-size: 11px; }
+  .comment .c-del:hover { color: var(--danger); background: var(--line); }
+  .comment-add { display: flex; gap: 6px; margin-top: 2px; }
+  .comment-add input {
+    flex: 1; min-width: 0; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font: inherit; font-size: 13px; outline: none;
+  }
+  .comment-add input:focus { border-color: var(--accent); }
+  .comment-add button { padding: 0 12px; font-size: 12px; border-radius: 9px; }
 
   .empty { text-align: center; color: var(--muted); padding: 40px 0; }
   footer { margin-top: 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
@@ -217,6 +250,11 @@
     const [y, m, d] = s.split('-').map(Number);
     return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
   }
+  function fmtDateTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
   function visible() {
     const t = todayStr();
@@ -290,6 +328,85 @@
       }
       body.appendChild(meta);
 
+      // --- alt işler ---
+      const subs = Array.isArray(it.subtasks) ? it.subtasks : [];
+      if (subs.length) {
+        const ul = document.createElement('ul');
+        ul.className = 'subs';
+        for (const s of subs) {
+          const sli = document.createElement('li');
+          sli.className = 'sub' + (s.done ? ' done' : '');
+          const sc = document.createElement('button');
+          sc.className = 'check'; sc.type = 'button'; sc.title = s.done ? 'Geri al' : 'Tamamlandı';
+          sc.innerHTML = ICON.check;
+          sc.onclick = () => { s.done = !s.done; save(); render(); };
+          const st = document.createElement('span');
+          st.className = 'sub-title'; st.textContent = s.title;
+          const sd = document.createElement('button');
+          sd.className = 'sub-del'; sd.type = 'button'; sd.title = 'Alt işi sil'; sd.textContent = '✕';
+          sd.onclick = () => { it.subtasks = subs.filter(x => x.id !== s.id); save(); render(); };
+          sli.append(sc, st, sd);
+          ul.appendChild(sli);
+        }
+        body.appendChild(ul);
+      }
+      const subAdd = document.createElement('div');
+      subAdd.className = 'sub-add';
+      const subInput = document.createElement('input');
+      subInput.type = 'text'; subInput.placeholder = 'Alt iş ekle…'; subInput.autocomplete = 'off';
+      const subBtn = document.createElement('button');
+      subBtn.type = 'button'; subBtn.textContent = '＋ Alt iş';
+      const addSub = () => {
+        const v = subInput.value.trim();
+        if (!v) return;
+        if (!Array.isArray(it.subtasks)) it.subtasks = [];
+        it.subtasks.push({ id: uid(), title: v, done: false, created: Date.now() });
+        save(); render();
+      };
+      subBtn.onclick = addSub;
+      subInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addSub(); } };
+      subAdd.append(subInput, subBtn);
+      body.appendChild(subAdd);
+
+      // --- yorumlar ---
+      const comments = Array.isArray(it.comments) ? it.comments : [];
+      const cWrap = document.createElement('div');
+      cWrap.className = 'comments';
+      for (const c of comments) {
+        const div = document.createElement('div');
+        div.className = 'comment';
+        const ct = document.createElement('div');
+        ct.className = 'c-text'; ct.textContent = c.text;
+        const cm = document.createElement('div');
+        cm.className = 'c-meta';
+        const when = document.createElement('span');
+        when.textContent = '🕒 ' + fmtDateTime(c.created);
+        const cd = document.createElement('button');
+        cd.className = 'c-del'; cd.type = 'button'; cd.title = 'Yorumu sil'; cd.textContent = 'Sil';
+        cd.onclick = () => { it.comments = comments.filter(x => x.id !== c.id); save(); render(); };
+        cm.append(when, cd);
+        div.append(ct, cm);
+        cWrap.appendChild(div);
+      }
+      const cAdd = document.createElement('div');
+      cAdd.className = 'comment-add';
+      const cInput = document.createElement('input');
+      cInput.type = 'text'; cInput.placeholder = 'Yorum ekle…'; cInput.autocomplete = 'off';
+      const cBtn = document.createElement('button');
+      cBtn.type = 'button'; cBtn.textContent = 'Yorum';
+      const addComment = () => {
+        const v = cInput.value.trim();
+        if (!v) return;
+        if (!Array.isArray(it.comments)) it.comments = [];
+        it.comments.push({ id: uid(), text: v, created: Date.now() });
+        save(); render();
+      };
+      cBtn.onclick = addComment;
+      cInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); addComment(); } };
+      cAdd.append(cInput, cBtn);
+      cWrap.appendChild(cAdd);
+      body.appendChild(cWrap);
+
       const actions = document.createElement('div');
       actions.className = 'actions';
       const edit = document.createElement('button');
@@ -351,13 +468,15 @@
       remindAt = `${due}T${time}`;
     }
     items.push({
-      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+      id: uid(),
       title,
       priority: $('#priority').value,
       due,
       remindAt,
       done: false,
-      created: Date.now()
+      created: Date.now(),
+      subtasks: [],
+      comments: []
     });
     save();
     $('#title').value = '';
@@ -406,6 +525,11 @@
 
   (async () => {
     items = await load();
+    // eski kayıtlarda alanlar yoksa tamamla
+    for (const it of items) {
+      if (!Array.isArray(it.subtasks)) it.subtasks = [];
+      if (!Array.isArray(it.comments)) it.comments = [];
+    }
     render();
   })();
 })();

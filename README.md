@@ -20,6 +20,8 @@ Menüye/masaüstüne kısayol eklemek için:
 - Öncelik: Düşük / Normal / Yüksek (yüksek önce sıralanır)
 - Son tarih: gecikenler kırmızı "Gecikti", bugünküler turuncu "Bugün"
 - **Hatırlatıcı:** "Hatırlat" kutusunu işaretleyip saat seç; o tarih/saatte masaüstü bildirimi gelir. Bildirime tıklayınca pencere açılır ve ilgili iş vurgulanır.
+- **Alt işler:** Her işin altına "Alt iş ekle…" ile alt görev eklenir; alt işler ayrı ayrı tamamlanabilir/silinir.
+- **Yorumlar:** Her işin altına yorum eklenir; yorumun tarih-saati otomatik kaydedilir ve yorumun altında gösterilir (silinebilir).
 - Filtreler: Tümü, Açık, Bitenler, Bugün
 - Üstte açık/biten sayacı ve ilerleme çubuğu
 - Sistem tepsisi: uygulama açıkken tepside durur; tepsiden "Pencereyi göster", "Yeni iş ekle…" ve "Çıkış" yapılabilir. Tepsi ipucunda açık/gecikmiş sayısı görünür.
