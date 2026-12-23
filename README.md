@@ -22,7 +22,8 @@ Menüye/masaüstüne kısayol eklemek için:
 - **Hatırlatıcı:** "Hatırlat" kutusunu işaretleyip saat seç; o tarih/saatte masaüstü bildirimi gelir. Bildirime tıklayınca pencere açılır ve ilgili iş vurgulanır.
 - Filtreler: Tümü, Açık, Bitenler, Bugün
 - Üstte açık/biten sayacı ve ilerleme çubuğu
-- Sistem tepsisi: pencereyi kapatınca tepsiye küçülür; tepsiden "Yeni iş ekle…" ve "Çıkış" yapılabilir. Tepsi ipucunda açık/gecikmiş sayısı görünür.
+- Sistem tepsisi: uygulama açıkken tepside durur; tepsiden "Pencereyi göster", "Yeni iş ekle…" ve "Çıkış" yapılabilir. Tepsi ipucunda açık/gecikmiş sayısı görünür.
+- Pencereyi çarpıdan (X) kapatınca uygulama tamamen kapanır; `./start.sh` terminalde beklemeden çıkar.
 - Veriler `~/.config/Mini Todo/todos.json` dosyasında saklanır (sayfa yenilense de kalır)
 - Açık/koyu tema otomatik (sistem ayarına göre)
 - Alt sağdaki "🔔 Test" butonu bildirimlerin çalıştığını dener

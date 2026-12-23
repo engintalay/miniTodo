@@ -156,20 +156,15 @@ function createWindow() {
 
   win.loadFile(path.join(__dirname, 'index.html'));
 
-  // Kapatınca tepsiye küçül; gerçek çıkış menüden
-  win.on('close', (e) => {
-    if (!quitting && tray) {
-      e.preventDefault();
-      win.hide();
-    }
-  });
+  // Çarpıdan kapanınca uygulama tamamen çıkar
+  win.on('close', () => { quitting = true; });
 
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url);
     return { action: 'deny' };
   });
 
-  win.on('closed', () => { win = null; });
+  win.on('closed', () => { win = null; if (tray) { tray.destroy(); tray = null; } });
 }
 
 // ---------- IPC ----------
@@ -206,7 +201,7 @@ if (!gotLock) {
     timer = setInterval(checkReminders, 20 * 1000);
   });
 
-  app.on('before-quit', () => { quitting = true; });
-  app.on('window-all-closed', () => { /* tepside yaşamaya devam et */ });
+  app.on('before-quit', () => { quitting = true; if (timer) { clearInterval(timer); timer = null; } });
+  app.on('window-all-closed', () => { app.quit(); });
   app.on('activate', showWindow);
 }
